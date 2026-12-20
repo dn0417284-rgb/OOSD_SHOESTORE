@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Thông tin tài khoản | ShoeStore</title>
+<link rel="stylesheet" th:href="@{/css/account-form.css}">
+</head>
+<body>
+	<main class="page">
+		<a class="back" th:href="@{/accounts}">← Danh sách tài khoản</a>
+		<header class="intro">
+			<span class="brand">SHOESTORE</span>
+			<h1 th:text="${editing ? 'Cập nhật tài khoản' : 'Tạo tài khoản'}">Tài
+				khoản</h1>
+			<p>Quản lý thông tin nhân viên cửa hàng.</p>
+		</header>
+		<form class="card"
+			th:action="${editing} ? @{/accounts/{id}(id=${accountForm.id})} : @{/accounts}"
+			th:object="${accountForm}" method="post">
+			<section>
+				<h2>Thông tin cá nhân</h2>
+				<div class="fields">
+					<div class="field">
+						<label for="employeeCode">Mã nhân viên</label> <input
+							id="employeeCode" th:field="*{employeeCode}" required readonly>
+						<div class="error" th:errors="*{employeeCode}"></div>
+					</div>
+					<div class="field">
+						<label for="fullName">Họ và tên</label> <input id="fullName"
+							th:field="*{fullName}" required>
+						<div class="error" th:errors="*{fullName}"></div>
+					</div>
+					<div class="field">
+						<label for="phone">Số điện thoại</label> <input id="phone"
+							type="tel" th:field="*{phone}">
+					</div>
+					<div class="field">
+						<label for="gender">Giới tính</label>
+						<div class="select-wrap">
+							<select id="gender" th:field="*{gender}">
+								<option value="" disabled hidden>Chọn giới tính</option>
+								<option value="1">Nam</option>
+								<option value="0">Nữ</option>
+							</select>
+						</div>
+					</div>
+					<div class="field wide">
+						<label for="address">Địa chỉ</label> <input id="address"
+							th:field="*{address}">
+					</div>
+				</div>
+			</section>
+			<section>
+				<h2>Thông tin tài khoản</h2>
+				<div class="fields">
+					<div class="field">
+						<label for="password"
+							th:text="${editing ? 'Mật khẩu mới (nếu đổi)' : 'Mật khẩu (ít nhất 8 ký tự)'}">Mật
+							khẩu</label> <input id="password" type="password" th:field="*{password}"
+							minlength="8" maxlength="72" th:required="${!editing}">
+						<div class="error" th:errors="*{password}"></div>
+					</div>
+					<div class="field">
+						<label for="role">Vai trò</label> <select id="role"
+							th:field="*{role}" required>
+							<option value="">Chọn vai trò</option>
+							<option th:each="roleOption : ${roles}"
+								th:value="${roleOption.value}" th:text="${roleOption.label}"></option>
+						</select>
+						<div class="error" th:errors="*{role}"></div>
+					</div>
+				</div>
+			</section>
+			<footer>
+				<a class="cancel" th:href="@{/accounts}">Hủy</a>
+				<button type="submit"
+					th:text="${editing ? 'Lưu thay đổi' : 'Tạo tài khoản'}">Lưu</button>
+			</footer>
+		</form>
+	</main>
+</body>
+</html>

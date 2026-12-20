@@ -1,0 +1,11 @@
+<!doctype html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Quản lý tài khoản</title>
+<style>body{margin:0;background:#f1f5f9;color:#172033;font:15px system-ui,sans-serif}.wrap{max-width:1050px;margin:40px auto;padding:0 20px}.top{display:flex;justify-content:space-between;align-items:center;gap:16px}.panel{margin-top:22px;padding:22px;background:white;border:1px solid #e2e8f0;border-radius:14px;overflow:auto}a,.button{color:#1d4ed8;text-decoration:none;font-weight:600}.button,button{display:inline-block;border:0;border-radius:8px;padding:10px 14px;background:#1d4ed8;color:white;cursor:pointer}table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:12px;border-bottom:1px solid #e2e8f0}th{color:#475569}.muted{color:#64748b}.alert{padding:12px;border-radius:8px;background:#ecfdf5;color:#047857}.alert.error{background:#fef2f2;color:#b91c1c}.inline{display:inline}</style></head>
+<body><main class="wrap">
+<div class="top"><div><a href="/manager">← Trang quản lý</a><h1>Quản lý tài khoản</h1></div><a class="button" th:href="@{/accounts/new}">Tạo tài khoản</a></div>
+<div th:if="${success}" class="alert" th:text="${success}"></div><div th:if="${error}" class="alert error" th:text="${error}"></div>
+<section class="panel"><table><thead><tr><th>Mã nhân viên</th><th>Họ tên</th><th>Điện thoại</th><th>Vai trò</th><th>Trạng thái</th><th>Thao tác</th></tr></thead>
+<tbody><tr th:each="account : ${accounts}"><td th:text="${account.employeeCode}"></td><td th:text="${account.fullName}"></td><td th:text="${account.phone}"></td><td th:text="${account.roleDisplayName}"></td><td th:text="${account.enabled ? 'Đang hoạt động' : 'Đã khóa'}"></td><td><a th:href="@{/accounts/{id}/edit(id=${account.id})}">Sửa</a> · <form class="inline" method="post" th:action="@{/accounts/{id}/status(id=${account.id})}"><button type="submit" th:text="${account.enabled ? 'Khóa' : 'Mở khóa'}"></button></form></td></tr>
+<tr th:if="${#lists.isEmpty(accounts)}"><td colspan="6" class="muted">Chưa có tài khoản.</td></tr></tbody></table></section>
+</main></body></html>
