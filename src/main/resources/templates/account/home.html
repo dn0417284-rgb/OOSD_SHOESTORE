@@ -1,0 +1,8 @@
+<!doctype html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>ShoeStore</title>
+<style>body{margin:0;background:#f1f5f9;color:#172033;font:16px system-ui,sans-serif}.wrap{max-width:900px;margin:50px auto;padding:28px;background:white;border:1px solid #e2e8f0;border-radius:16px}.top{display:flex;justify-content:space-between;align-items:center}.muted{color:#64748b}.link{display:inline-block;margin:8px 10px 0 0;padding:12px 15px;border-radius:9px;background:#eff6ff;color:#1d4ed8;text-decoration:none;font-weight:600}button{padding:9px 13px;border:0;border-radius:8px;background:#334155;color:white;cursor:pointer}</style></head>
+<body><main class="wrap"><div class="top"><div><h1>Hệ thống quản lý cửa hàng giày</h1><p class="muted">Xin chào, <strong sec:authentication="name"></strong>.</p></div><form th:action="@{/logout}" method="post"><button type="submit">Đăng xuất</button></form></div>
+<section sec:authorize="hasAuthority('ROLE_MANAGER')"><h2>Khu vực quản lý</h2><a class="link" th:href="@{/accounts}">Quản lý tài khoản</a></section>
+<section sec:authorize="hasAnyAuthority('ROLE_MANAGER','ROLE_SALES_STAFF')"><h2>Bán hàng</h2><p class="muted">Các chức năng sản phẩm và bán hàng sẽ được kết nối tại đây.</p></section>
+</main></body></html>
