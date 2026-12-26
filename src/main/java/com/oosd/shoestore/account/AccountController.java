@@ -37,14 +37,16 @@ public class AccountController {
 
 	@GetMapping("/manager")
 	@PreAuthorize("hasAuthority('ROLE_MANAGER')")
-	public String managerHome() {
+	public String managerHome(Authentication authentication, Model model) {
+		model.addAttribute("employee", accountService.findByEmployeeCode(authentication.getName()));
 		return "account/home";
 	}
 
 	@GetMapping("/sales")
 	@PreAuthorize("hasAnyAuthority('ROLE_MANAGER', 'ROLE_SALES_STAFF')")
-	public String salesHome() {
-		return "account/home";
+	public String salesHome(Authentication authentication, Model model) {
+		model.addAttribute("employee", accountService.findByEmployeeCode(authentication.getName()));
+		return "sales/pos";
 	}
 
 	@GetMapping("/accounts")

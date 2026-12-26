@@ -1,8 +1,870 @@
 <!doctype html>
-<html lang="vi" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
-<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>ShoeStore</title>
-<style>body{margin:0;background:#f1f5f9;color:#172033;font:16px system-ui,sans-serif}.wrap{max-width:900px;margin:50px auto;padding:28px;background:white;border:1px solid #e2e8f0;border-radius:16px}.top{display:flex;justify-content:space-between;align-items:center}.muted{color:#64748b}.link{display:inline-block;margin:8px 10px 0 0;padding:12px 15px;border-radius:9px;background:#eff6ff;color:#1d4ed8;text-decoration:none;font-weight:600}button{padding:9px 13px;border:0;border-radius:8px;background:#334155;color:white;cursor:pointer}</style></head>
-<body><main class="wrap"><div class="top"><div><h1>Hệ thống quản lý cửa hàng giày</h1><p class="muted">Xin chào, <strong sec:authentication="name"></strong>.</p></div><form th:action="@{/logout}" method="post"><button type="submit">Đăng xuất</button></form></div>
-<section sec:authorize="hasAuthority('ROLE_MANAGER')"><h2>Khu vực quản lý</h2><a class="link" th:href="@{/accounts}">Quản lý tài khoản</a></section>
-<section sec:authorize="hasAnyAuthority('ROLE_MANAGER','ROLE_SALES_STAFF')"><h2>Bán hàng</h2><p class="muted">Các chức năng sản phẩm và bán hàng sẽ được kết nối tại đây.</p></section>
-</main></body></html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org"
+	xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tổng quan | Sole &amp; Co.</title>
+<style>
+:root {
+	font-family: "Be Vietnam Pro", Inter, system-ui, -apple-system,
+		"Segoe UI", sans-serif;
+	color: #172b4d;
+	background: #f4f7fc;
+	font-synthesis: none
+}
+
+* {
+	box-sizing: border-box
+}
+
+body {
+	margin: 0;
+	min-height: 100vh
+}
+
+.app {
+	min-height: 100vh
+}
+
+.sidebar {
+	position: fixed;
+	inset: 0 auto 0 0;
+	z-index: 2;
+	display: flex;
+	width: 280px;
+	flex-direction: column;
+	padding: 25px 17px 18px;
+	border-right: 1px solid #dbe5f2;
+	background: #fbfdff
+}
+
+.brand {
+	display: flex;
+	align-items: center;
+	gap: 13px;
+	padding: 3px 8px 31px
+}
+
+.brand-mark {
+	display: grid;
+	width: 52px;
+	height: 52px;
+	place-items: center;
+	border-radius: 15px;
+	background: #285db0;
+	color: #fff;
+	box-shadow: 0 6px 16px #285db02b
+}
+
+.brand-mark svg {
+	width: 31px;
+	height: 31px
+}
+
+.brand strong {
+	display: block;
+	font-size: 20px;
+	font-weight: 800;
+	letter-spacing: -.7px
+}
+
+.brand small {
+	display: block;
+	margin-top: 2px;
+	color: #64748b;
+	font-size: 13px
+}
+
+.nav {
+	display: grid;
+	gap: 7px
+}
+
+.nav a {
+	display: flex;
+	min-height: 51px;
+	align-items: center;
+	gap: 14px;
+	padding: 0 15px;
+	border-radius: 12px;
+	color: #22354f;
+	text-decoration: none;
+	font-size: 15px;
+	font-weight: 600;
+	transition: background .16s, color .16s
+}
+
+.nav a:hover {
+	background: #edf3fc;
+	color: #2459aa
+}
+
+.nav a.active {
+	background: #285db0;
+	color: #fff;
+	box-shadow: 0 4px 10px #285db02b
+}
+
+.nav svg {
+	width: 20px;
+	height: 20px;
+	flex: none
+}
+
+.store {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	margin-top: auto;
+	padding: 13px;
+	border: 1px solid #dbe5f2;
+	border-radius: 14px;
+	background: #fff
+}
+
+.store-mark {
+	display: grid;
+	width: 40px;
+	height: 40px;
+	place-items: center;
+	border-radius: 11px;
+	background: #edf4ff;
+	color: #285db0
+}
+
+.store-mark svg {
+	width: 20px;
+	height: 20px
+}
+
+.store strong {
+	font-size: 14px
+}
+
+.main {
+	min-height: 100vh;
+	margin-left: 280px
+}
+
+.topbar {
+	position: sticky;
+	top: 0;
+	z-index: 1;
+	display: flex;
+	min-height: 78px;
+	align-items: center;
+	justify-content: space-between;
+	gap: 20px;
+	padding: 12px clamp(22px, 3vw, 43px);
+	border-bottom: 1px solid #dbe5f2;
+	background: #ffffffed;
+	backdrop-filter: blur(12px)
+}
+
+.crumb {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	color: #64748b;
+	font-size: 14px
+}
+
+.crumb b {
+	color: #172b4d;
+	font-size: 15px
+}
+
+.profile {
+	display: flex;
+	align-items: center;
+	gap: 12px
+}
+
+.avatar {
+	display: grid;
+	width: 46px;
+	height: 46px;
+	place-items: center;
+	border-radius: 50%;
+	background: #eaf1ff;
+	color: #285db0;
+	font-weight: 800
+}
+
+.profile-name {
+	font-weight: 750
+}
+
+.profile-role {
+	margin-top: 2px;
+	color: #64748b;
+	font-size: 13px
+}
+
+.logout {
+	margin-left: 10px;
+	padding: 9px 13px;
+	border: 1px solid #dbe5f2;
+	border-radius: 9px;
+	background: #fff;
+	color: #30445f;
+	font: inherit;
+	font-size: 13px;
+	font-weight: 650;
+	cursor: pointer
+}
+
+.logout:hover {
+	border-color: #b9cbe5;
+	background: #f8fbff
+}
+
+.content {
+	width: min(100%, 1180px);
+	margin: 0 auto;
+	padding: 38px clamp(22px, 3vw, 43px) 56px
+}
+
+.eyebrow {
+	display: flex;
+	align-items: center;
+	gap: 11px;
+	color: #285db0;
+	font-size: 13px;
+	font-weight: 800;
+	letter-spacing: 1.7px
+}
+
+.eyebrow:before {
+	width: 25px;
+	height: 2px;
+	background: #d67842;
+	content: ""
+}
+
+h1 {
+	margin: 12px 0 8px;
+	font-size: clamp(30px, 3.1vw, 43px);
+	line-height: 1.2;
+	letter-spacing: -1.8px
+}
+
+.lead {
+	margin: 0;
+	color: #64748b;
+	font-size: 16px;
+	line-height: 1.7
+}
+
+.hero {
+	position: relative;
+	display: flex;
+	min-height: 286px;
+	align-items: center;
+	overflow: hidden;
+	margin-top: 32px;
+	padding: 32px 38px;
+	border-radius: 21px;
+	background: linear-gradient(112deg, #193b64 0%, #285caa 63%, #3471bf 100%);
+	color: white
+}
+
+.hero:after {
+	position: absolute;
+	right: 8%;
+	top: 50%;
+	width: 198px;
+	height: 198px;
+	transform: translateY(-50%);
+	border: 1px solid #ffffff25;
+	border-radius: 50%;
+	box-shadow: 0 0 0 15px #ffffff08, 0 0 0 31px #ffffff06;
+	content: ""
+}
+
+.hero-copy {
+	position: relative;
+	z-index: 1;
+	max-width: 570px
+}
+
+.pill {
+	display: inline-flex;
+	align-items: center;
+	gap: 9px;
+	padding: 7px 13px;
+	border: 1px solid #ffffff49;
+	border-radius: 99px;
+	background: #ffffff14;
+	color: #f5f8ff;
+	font-size: 12px;
+	font-weight: 800;
+	letter-spacing: 1px
+}
+
+.pill:before {
+	width: 8px;
+	height: 8px;
+	border-radius: 50%;
+	background: #e7a177;
+	content: ""
+}
+
+.hero h2 {
+	max-width: 550px;
+	margin: 15px 0 21px;
+	font-size: clamp(31px, 3.5vw, 48px);
+	line-height: 1.12;
+	letter-spacing: -1.7px
+}
+
+.hero-link {
+	display: inline-flex;
+	min-height: 48px;
+	align-items: center;
+	gap: 17px;
+	padding: 0 17px;
+	border-radius: 10px;
+	background: #fff;
+	color: #194781;
+	text-decoration: none;
+	font-size: 14px;
+	font-weight: 750;
+	transition: transform .16s, background .16s
+}
+
+.hero-link:hover {
+	transform: translateY(-2px);
+	background: #edf4ff
+}
+
+.hero-link span {
+	font-size: 21px;
+	font-weight: 400
+}
+
+.shoe {
+	position: absolute;
+	z-index: 1;
+	right: 5%;
+	top: 50%;
+	display: grid;
+	width: 205px;
+	height: 175px;
+	place-items: center;
+	transform: translateY(-50%) rotate(-8deg);
+	color: #fff4d8;
+	filter: drop-shadow(0 14px 10px #102b4a62)
+}
+
+.shoe svg {
+	width: 100%;
+	height: 100%;
+	overflow: visible
+}
+
+.section-title {
+	display: flex;
+	align-items: baseline;
+	justify-content: space-between;
+	gap: 16px;
+	margin: 37px 0 17px
+}
+
+.section-title h2 {
+	margin: 0;
+	font-size: 25px;
+	letter-spacing: -.8px
+}
+
+.section-title p {
+	margin: 0;
+	color: #718097;
+	font-size: 13px
+}
+
+.cards {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 16px
+}
+
+.feature {
+	display: flex;
+	min-height: 145px;
+	gap: 16px;
+	padding: 20px;
+	border: 1px solid #dce6f3;
+	border-radius: 16px;
+	background: #fff;
+	transition: border-color .16s, transform .16s, box-shadow .16s
+}
+
+.feature:hover {
+	transform: translateY(-2px);
+	border-color: #bed0e9;
+	box-shadow: 0 12px 24px #254a7a0b
+}
+
+.feature-icon {
+	display: grid;
+	width: 45px;
+	height: 45px;
+	flex: none;
+	place-items: center;
+	border-radius: 13px;
+	background: #edf4ff;
+	color: #285db0
+}
+
+.feature-icon.warm {
+	background: #fff3eb;
+	color: #b65a30
+}
+
+.feature-icon svg {
+	width: 22px;
+	height: 22px
+}
+
+.feature h3 {
+	margin: 2px 0 6px;
+	font-size: 16px
+}
+
+.feature p {
+	margin: 0;
+	color: #718097;
+	font-size: 13px;
+	line-height: 1.6
+}
+
+.feature a {
+	display: inline-block;
+	margin-top: 12px;
+	color: #285db0;
+	text-decoration: none;
+	font-size: 13px;
+	font-weight: 750
+}
+
+.feature a:hover {
+	text-decoration: underline
+}
+
+.feature .soon {
+	display: inline-block;
+	margin-top: 12px;
+	color: #8290a3;
+	font-size: 12px;
+	font-weight: 650
+}
+
+.sales-note {
+	margin-top: 24px;
+	padding: 15px 18px;
+	border: 1px solid #dce6f3;
+	border-radius: 13px;
+	background: #fff;
+	color: #60718a;
+	font-size: 13px;
+	line-height: 1.65
+}
+
+.sales-note b {
+	color: #203a5d
+}
+
+.help {
+	position: fixed;
+	right: 24px;
+	bottom: 22px;
+	display: grid;
+	width: 42px;
+	height: 42px;
+	place-items: center;
+	border: 1px solid #e0e8f2;
+	border-radius: 50%;
+	background: white;
+	color: #30445f;
+	font-size: 21px;
+	box-shadow: 0 4px 12px #1c36531a
+}
+
+.sales-only {
+	padding: 54px 0
+}
+
+.sales-only .hero {
+	margin-top: 26px
+}
+
+@media ( max-width :850px) {
+	.sidebar {
+		width: 226px
+	}
+	.main {
+		margin-left: 226px
+	}
+	.brand {
+		gap: 10px
+	}
+	.brand strong {
+		font-size: 18px
+	}
+	.nav a {
+		gap: 10px;
+		padding: 0 12px
+	}
+	.shoe {
+		right: 2%;
+		width: 155px
+	}
+	.hero-copy {
+		max-width: 65%
+	}
+	.content {
+		padding-top: 30px
+	}
+}
+
+@media ( max-width :640px) {
+	.sidebar {
+		position: static;
+		width: auto;
+		padding: 12px 14px;
+		border-right: 0;
+		border-bottom: 1px solid #dbe5f2
+	}
+	.brand {
+		padding: 2px 4px 12px
+	}
+	.brand-mark {
+		width: 43px;
+		height: 43px
+	}
+	.brand strong {
+		font-size: 17px
+	}
+	.brand small {
+		font-size: 12px
+	}
+	.nav {
+		display: flex;
+		gap: 5px;
+		overflow-x: auto;
+		padding-bottom: 2px
+	}
+	.nav a {
+		min-height: 40px;
+		flex: none;
+		gap: 8px;
+		padding: 0 11px;
+		font-size: 13px
+	}
+	.nav svg {
+		width: 17px;
+		height: 17px
+	}
+	.store {
+		display: none
+	}
+	.main {
+		margin: 0
+	}
+	.topbar {
+		position: static;
+		min-height: 65px;
+		padding: 10px 17px
+	}
+	.crumb {
+		font-size: 12px
+	}
+	.crumb b {
+		font-size: 13px
+	}
+	.avatar {
+		width: 38px;
+		height: 38px
+	}
+	.profile {
+		gap: 8px
+	}
+	.profile-name {
+		font-size: 13px
+	}
+	.profile-role {
+		font-size: 11px
+	}
+	.logout {
+		margin-left: 0;
+		padding: 7px 9px;
+		font-size: 12px
+	}
+	.content {
+		padding: 27px 17px 42px
+	}
+	h1 {
+		font-size: 30px;
+		letter-spacing: -1.2px
+	}
+	.lead {
+		font-size: 14px
+	}
+	.hero {
+		min-height: 258px;
+		margin-top: 23px;
+		padding: 24px 21px
+	}
+	.hero-copy {
+		max-width: 100%
+	}
+	.hero h2 {
+		max-width: 72%;
+		font-size: 33px
+	}
+	.pill {
+		font-size: 10px
+	}
+	.shoe {
+		right: -9%;
+		width: 123px;
+		opacity: .48
+	}
+	.hero:after {
+		right: -14%;
+		width: 160px;
+		height: 160px
+	}
+	.section-title {
+		margin-top: 29px
+	}
+	.section-title h2 {
+		font-size: 21px
+	}
+	.section-title p {
+		display: none
+	}
+	.cards {
+		grid-template-columns: 1fr;
+		gap: 11px
+	}
+	.feature {
+		min-height: 145px;
+		padding: 20px
+	}
+	.help {
+		right: 15px;
+		bottom: 15px;
+		width: 38px;
+		height: 38px
+	}
+	.sales-only {
+		padding-top: 15px
+	}
+}
+</style>
+</head>
+<body>
+	<div class="app" sec:authorize="hasAuthority('ROLE_MANAGER')">
+		<aside class="sidebar">
+			<div class="brand">
+				<span class="brand-mark"><svg viewBox="0 0 32 32" fill="none"
+						aria-hidden="true">
+						<path
+							d="M5 18.5c2.1.1 3.7-.8 4.8-2.8l2.1-4.2c.5-1 1.2-1.1 1.7-.2l2.5 4.2c.5.8 1.2 1.4 2.2 1.7l6.2 1.8c1.7.5 2.7 1.7 2.7 3.2v2.2H7.7c-1.6 0-2.7-1.1-2.7-2.6v-3.3Z"
+							stroke="currentColor" stroke-width="2" stroke-linejoin="round" />
+						<path d="M12 20h12M13 24h2m4 0h2" stroke="currentColor"
+							stroke-width="1.7" stroke-linecap="round" /></svg></span><span><strong>Sole
+						&amp; Co.</strong><small>Quản lý cửa hàng</small></span>
+			</div>
+			<nav class="nav" aria-label="Điều hướng chính">
+				<a class="active" th:href="@{/manager}" aria-current="page"><svg
+						viewBox="0 0 24 24" fill="none" stroke="currentColor"
+						stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+						<rect x="3" y="3" width="8" height="8" rx="1.5" />
+						<rect x="13" y="3" width="8" height="5" rx="1.5" />
+						<rect x="13" y="10" width="8" height="11" rx="1.5" />
+						<rect x="3" y="13" width="8" height="8" rx="1.5" /></svg>Tổng quan</a> <a
+					href="#catalog" aria-label="Sản phẩm (sắp ra mắt)"><svg
+						viewBox="0 0 24 24" fill="none" stroke="currentColor"
+						stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+						<path
+							d="M3 14c2 .1 3.5-.7 4.5-2.7l2-4c.5-.9 1.2-1 1.7-.2l2.4 4c.5.8 1.2 1.3 2.1 1.6l4.6 1.4c1.5.5 2.4 1.5 2.4 3v2H5.5C4 19.1 3 18 3 16.6V14Z" />
+						<path d="M10 16h10" /></svg>Sản phẩm</a> <a href="#inventory"
+					aria-label="Kho hàng (sắp ra mắt)"><svg viewBox="0 0 24 24"
+						fill="none" stroke="currentColor" stroke-width="1.8"
+						stroke-linecap="round" stroke-linejoin="round">
+						<path d="m12 3 9 4.5v9L12 21l-9-4.5v-9L12 3Z" />
+						<path d="m3.5 7.8 8.5 4.4 8.5-4.4M12 12.2V21M7.5 5.3 16 9.8" /></svg>Kho
+					hàng</a> <a href="#sales" aria-label="Bán hàng (sắp ra mắt)"><svg
+						viewBox="0 0 24 24" fill="none" stroke="currentColor"
+						stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+						<path d="M5 8h14l1 12H4L5 8Z" />
+						<path d="M9 9V6a3 3 0 0 1 6 0v3" /></svg>Bán hàng</a> <a
+					th:href="@{/accounts}"><svg viewBox="0 0 24 24" fill="none"
+						stroke="currentColor" stroke-width="1.8" stroke-linecap="round"
+						stroke-linejoin="round">
+						<path
+							d="M16 20v-1.5a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4V20M9.5 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm8-7.5a4 4 0 0 1 0 7.8M21 20v-1.5a4 4 0 0 0-3-3.9" /></svg>Tài
+					khoản nhân viên</a>
+			</nav>
+			<div class="store">
+				<span class="store-mark"><svg viewBox="0 0 24 24" fill="none"
+						stroke="currentColor" stroke-width="1.8" stroke-linecap="round"
+						stroke-linejoin="round">
+						<path
+							d="M3 10 5 4h14l2 6M4 10v10h16V10M3 10a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0M9 20v-5h6v5" /></svg></span><strong>Cửa
+					hàng Sole &amp; Co.</strong>
+			</div>
+		</aside>
+		<main class="main">
+			<header class="topbar">
+				<div class="crumb">
+					<span>Quản trị cửa hàng</span><span aria-hidden="true">›</span><b>Tổng
+						quan</b>
+				</div>
+				<div class="profile">
+					<span class="avatar"
+						th:text="${#strings.isEmpty(employee.fullName) ? 'Q' : #strings.toUpperCase(#strings.substring(employee.fullName,0,1))}">Q</span>
+					<div>
+						<div class="profile-name"
+							th:text="${#strings.isEmpty(employee.fullName) ? 'Quản lý' : employee.fullName}">Quản
+							lý</div>
+						<div class="profile-role">Quản lý cửa hàng</div>
+					</div>
+					<form th:action="@{/logout}" method="post">
+						<button class="logout" type="submit">Đăng xuất</button>
+					</form>
+				</div>
+			</header>
+			<div class="content">
+				<div class="eyebrow">TRANG TỔNG QUAN</div>
+				<h1>
+					Xin chào, <span
+						th:text="${#strings.isEmpty(employee.fullName) ? 'Quản lý' : employee.fullName}">Quản
+						lý</span> 👋
+				</h1>
+				<p class="lead">Quản lý hoạt động cửa hàng giày Sole &amp; Co.
+					nhanh chóng và dễ dàng.</p>
+				<section class="hero">
+					<div class="hero-copy">
+						<span class="pill">ĐIỀU HÀNH CỬA HÀNG</span>
+						<h2>Quản lý cửa hàng Sole &amp; Co.</h2>
+						<a class="hero-link" th:href="@{/accounts}">Quản lý nhân viên
+							<span aria-hidden="true">→</span>
+						</a>
+					</div>
+					<div class="shoe" aria-hidden="true">
+						<svg viewBox="0 0 240 170" fill="none">
+							<path
+								d="M26 99c16 1 27-5 36-20l17-28c4-7 10-7 14 0l21 31c6 8 13 12 23 14l68 13c13 3 19 10 19 20v10H43c-15 0-24-8-24-21v-9c0-6 2-9 7-10Z"
+								fill="#f5e6bc" stroke="#b89657" stroke-width="3" />
+							<path
+								d="m28 116 34-5 16-24 20 5 14 15 37 5 49 8c8 2 12 6 12 13H42c-9 0-14-5-14-12v-5Z"
+								fill="#faf5e8" stroke="#bd9d63" stroke-width="2" />
+							<path d="m79 73 12 18 15 3m-6-24 12 18 14 4m-5-23 13 19 14 4"
+								stroke="#d98250" stroke-width="7" stroke-linecap="round" />
+							<path
+								d="m65 82 14 5 11-18-12-15-13 20Zm82-11 24 9 35 12-44 8-27-8 12-21Z"
+								fill="#3973bc" stroke="#d9c28e" stroke-width="2" />
+							<path d="M38 136h179" stroke="#fff" stroke-width="3"
+								stroke-linecap="round" />
+							<circle cx="172" cy="37" r="3" fill="#f0bd74" />
+							<path d="M202 53v14m-7-7h14M30 63l-10-7m14-1-4-11"
+								stroke="#f4d79c" stroke-width="2" stroke-linecap="round" /></svg>
+					</div>
+				</section>
+				<div class="section-title">
+					<h2>Chức năng hệ thống</h2>
+					<p>Các công cụ quản lý cửa hàng của bạn</p>
+				</div>
+				<section class="cards" aria-label="Chức năng hệ thống">
+					<article class="feature" id="catalog">
+						<span class="feature-icon"><svg viewBox="0 0 24 24"
+								fill="none" stroke="currentColor" stroke-width="1.8"
+								stroke-linecap="round" stroke-linejoin="round">
+								<path
+									d="M3 14c2 .1 3.5-.7 4.5-2.7l2-4c.5-.9 1.2-1 1.7-.2l2.4 4c.5.8 1.2 1.3 2.1 1.6l4.6 1.4c1.5.5 2.4 1.5 2.4 3v2H5.5C4 19.1 3 18 3 16.6V14Z" />
+								<path d="M10 16h10" /></svg></span>
+						<div>
+							<h3>Sản phẩm</h3>
+							<p>Danh mục giày và thông tin sản phẩm.</p>
+							<span class="soon">Chức năng sắp ra mắt</span>
+						</div>
+					</article>
+					<article class="feature" id="inventory">
+						<span class="feature-icon warm"><svg viewBox="0 0 24 24"
+								fill="none" stroke="currentColor" stroke-width="1.8"
+								stroke-linecap="round" stroke-linejoin="round">
+								<path d="m12 3 9 4.5v9L12 21l-9-4.5v-9L12 3Z" />
+								<path d="m3.5 7.8 8.5 4.4 8.5-4.4M12 12.2V21M7.5 5.3 16 9.8" /></svg></span>
+						<div>
+							<h3>Kho hàng</h3>
+							<p>Theo dõi tồn kho và tình trạng hàng hóa.</p>
+							<span class="soon">Chức năng sắp ra mắt</span>
+						</div>
+					</article>
+					<article class="feature" id="sales">
+						<span class="feature-icon warm"><svg viewBox="0 0 24 24"
+								fill="none" stroke="currentColor" stroke-width="1.8"
+								stroke-linecap="round" stroke-linejoin="round">
+								<path d="M5 8h14l1 12H4L5 8Z" />
+								<path d="M9 9V6a3 3 0 0 1 6 0v3" /></svg></span>
+						<div>
+							<h3>Bán hàng</h3>
+							<p>Truy cập quy trình bán hàng tại cửa hàng.</p>
+							<span class="soon">Chức năng sắp ra mắt</span>
+						</div>
+					</article>
+					<article class="feature">
+						<span class="feature-icon"><svg viewBox="0 0 24 24"
+								fill="none" stroke="currentColor" stroke-width="1.8"
+								stroke-linecap="round" stroke-linejoin="round">
+								<path
+									d="M16 20v-1.5a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4V20M9.5 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm8-7.5a4 4 0 0 1 0 7.8M21 20v-1.5a4 4 0 0 0-3-3.9" /></svg></span>
+						<div>
+							<h3>Tài khoản nhân viên</h3>
+							<p>Tạo, chỉnh sửa và cập nhật trạng thái tài khoản nhân viên.</p>
+							<a th:href="@{/accounts}">Mở quản lý tài khoản →</a>
+						</div>
+					</article>
+				</section>
+			</div>
+		</main>
+		<span class="help" aria-hidden="true">?</span>
+	</div>
+	<main class="main" sec:authorize="!hasAuthority('ROLE_MANAGER')">
+		<header class="topbar">
+			<div class="crumb">
+				<b>Khu vực bán hàng</b>
+			</div>
+			<div class="profile">
+				<span class="avatar"
+					th:text="${#strings.toUpperCase(#strings.substring(#authentication.name,0,1))}">N</span>
+				<div>
+					<div class="profile-name" sec:authentication="name">Nhân viên</div>
+					<div class="profile-role">Nhân viên bán hàng</div>
+				</div>
+				<form th:action="@{/logout}" method="post">
+					<button class="logout" type="submit">Đăng xuất</button>
+				</form>
+			</div>
+		</header>
+		<div class="content sales-only">
+			<div class="eyebrow">SOLE &amp; CO.</div>
+			<h1>Chào mừng bạn quay lại 👋</h1>
+			<p class="lead">Đăng nhập thành công. Khu vực bán hàng đang được
+				hoàn thiện.</p>
+			<section class="hero">
+				<div class="hero-copy">
+					<span class="pill">SOLE &amp; CO.</span>
+					<h2>Chúc bạn một ngày làm việc hiệu quả.</h2>
+				</div>
+				<div class="shoe" aria-hidden="true">👟</div>
+			</section>
+		</div>
+	</main>
+</body>
+</html>

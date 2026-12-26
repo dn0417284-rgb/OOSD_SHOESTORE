@@ -1,0 +1,862 @@
+<!doctype html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bán hàng tại quầy | Sole &amp; Co.</title>
+<style>
+:root {
+	font-family: "Be Vietnam Pro", Inter, system-ui, -apple-system,
+		"Segoe UI", sans-serif;
+	color: #172b4d;
+	background: #f4f7fc;
+	font-synthesis: none
+}
+
+* {
+	box-sizing: border-box
+}
+
+body {
+	margin: 0;
+	min-height: 100vh
+}
+
+.topbar {
+	position: sticky;
+	top: 0;
+	z-index: 3;
+	display: flex;
+	min-height: 81px;
+	align-items: center;
+	gap: 15px;
+	padding: 12px clamp(18px, 3vw, 44px);
+	border-bottom: 1px solid #dbe5f2;
+	background: #fff
+}
+
+.back {
+	display: grid;
+	width: 47px;
+	height: 47px;
+	flex: none;
+	place-items: center;
+	border: 1px solid #dce6f3;
+	border-radius: 11px;
+	background: #fff;
+	color: #285db0;
+	text-decoration: none
+}
+
+.back:hover {
+	background: #f4f8ff
+}
+
+.back svg {
+	width: 21px;
+	height: 21px
+}
+
+.brand-mark {
+	display: grid;
+	width: 46px;
+	height: 46px;
+	flex: none;
+	place-items: center;
+	border-radius: 13px;
+	background: #285db0;
+	color: white
+}
+
+.brand-mark svg {
+	width: 29px;
+	height: 29px
+}
+
+.brand {
+	color: #172b4d;
+	font-size: 19px;
+	font-weight: 800;
+	letter-spacing: -.6px;
+	white-space: nowrap
+}
+
+.divider {
+	width: 1px;
+	height: 39px;
+	margin: 0 2px;
+	background: #dce6f3
+}
+
+.title {
+	font-size: 19px;
+	font-weight: 800;
+	letter-spacing: -.5px;
+	white-space: nowrap
+}
+
+.grow {
+	flex: 1
+}
+
+.employee {
+	display: flex;
+	align-items: center;
+	gap: 11px
+}
+
+.avatar {
+	display: grid;
+	width: 49px;
+	height: 49px;
+	flex: none;
+	place-items: center;
+	border-radius: 50%;
+	background: #eaf1ff;
+	color: #285db0;
+	font-weight: 800
+}
+
+.employee-name {
+	font-weight: 750;
+	white-space: nowrap
+}
+
+.employee-role {
+	display: inline-block;
+	margin-top: 3px;
+	padding: 3px 9px;
+	border-radius: 99px;
+	background: #edf4ff;
+	color: #285db0;
+	font-size: 12px;
+	font-weight: 700
+}
+
+.logout {
+	display: flex;
+	min-height: 46px;
+	align-items: center;
+	gap: 9px;
+	margin-left: 7px;
+	padding: 0 15px;
+	border: 1px solid #dce6f3;
+	border-radius: 10px;
+	background: #fff;
+	color: #203754;
+	font: inherit;
+	font-weight: 700;
+	cursor: pointer
+}
+
+.logout:hover {
+	background: #f6f9ff
+}
+
+.logout svg {
+	width: 18px;
+	height: 18px
+}
+
+.main {
+	width: min(1320px, 100%);
+	margin: 0 auto;
+	padding: 24px clamp(18px, 2.5vw, 32px) 48px
+}
+
+.section-head {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 15px;
+	margin-bottom: 14px
+}
+
+.section-head h1 {
+	margin: 0;
+	font-size: 27px;
+	letter-spacing: -.8px
+}
+
+.product-count {
+	color: #718097;
+	font-size: 14px
+}
+
+.filters {
+	display: flex;
+	gap: 10px;
+	overflow-x: auto;
+	margin-bottom: 15px;
+	padding: 1px 0 3px
+}
+
+.filter {
+	min-height: 45px;
+	flex: none;
+	padding: 0 18px;
+	border: 1px solid #d8e3f1;
+	border-radius: 99px;
+	background: #fff;
+	color: #233955;
+	font: inherit;
+	font-size: 14px;
+	font-weight: 700;
+	cursor: pointer;
+	transition: background .14s, color .14s, border-color .14s
+}
+
+.filter:hover {
+	border-color: #afc4e1;
+	background: #f6f9ff
+}
+
+.filter.active {
+	border-color: #285db0;
+	background: #285db0;
+	color: #fff
+}
+
+.grid {
+	display: grid;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	gap: 14px
+}
+
+.product {
+	overflow: hidden;
+	border: 1px solid #dce6f3;
+	border-radius: 14px;
+	background: #fff;
+	transition: transform .16s, border-color .16s, box-shadow .16s
+}
+
+.product:hover {
+	transform: translateY(-2px);
+	border-color: #b8cce8;
+	box-shadow: 0 9px 22px #264b780f
+}
+
+.product[hidden] {
+	display: none
+}
+
+.visual {
+	position: relative;
+	display: grid;
+	height: 202px;
+	place-items: center;
+	overflow: hidden;
+	background: #eae7df
+}
+
+.visual:after {
+	position: absolute;
+	inset: 0;
+	background: linear-gradient(160deg, #fff2 0%, transparent 50%, #6f685508 100%);
+	content: "";
+	pointer-events: none
+}
+
+.visual svg {
+	width: 86%;
+	height: 88%;
+	filter: drop-shadow(0 10px 7px #38332824);
+	transition: transform .18s
+}
+
+.product:hover .visual svg {
+	transform: translateY(-3px) rotate(-2deg)
+}
+
+.stock {
+	position: absolute;
+	z-index: 1;
+	top: 11px;
+	left: 11px;
+	display: flex;
+	align-items: center;
+	gap: 7px;
+	padding: 5px 10px;
+	border-radius: 99px;
+	background: #fff;
+	color: #40536e;
+	font-size: 11px;
+	font-weight: 750;
+	box-shadow: 0 2px 8px #1b2b3b0c
+}
+
+.stock:before {
+	width: 7px;
+	height: 7px;
+	border-radius: 50%;
+	background: #4a7ec7;
+	content: ""
+}
+
+.details {
+	padding: 11px 14px 13px
+}
+
+.name {
+	margin: 0 0 4px;
+	color: #172b4d;
+	font-size: 16px;
+	font-weight: 750;
+	letter-spacing: -.25px
+}
+
+.sizes {
+	margin: 0;
+	color: #718097;
+	font-size: 13px
+}
+
+.buy-row {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 10px;
+	margin-top: 8px
+}
+
+.price {
+	color: #285db0;
+	font-size: 18px;
+	font-weight: 800;
+	letter-spacing: -.3px
+}
+
+.add {
+	display: grid;
+	width: 37px;
+	height: 37px;
+	flex: none;
+	place-items: center;
+	border: 0;
+	border-radius: 9px;
+	background: #eaf1ff;
+	color: #285db0;
+	font: inherit;
+	font-size: 22px;
+	line-height: 1;
+	cursor: pointer;
+	transition: background .14s, color .14s, transform .14s
+}
+
+.add:hover {
+	transform: translateY(-1px);
+	background: #d9e7ff
+}
+
+.add.added {
+	background: #285db0;
+	color: #fff
+}
+
+.cart {
+	position: fixed;
+	right: 22px;
+	bottom: 20px;
+	z-index: 4;
+	display: flex;
+	align-items: center;
+	gap: 9px;
+	padding: 12px 16px;
+	border: 0;
+	border-radius: 12px;
+	background: #285db0;
+	color: white;
+	font: inherit;
+	font-size: 13px;
+	font-weight: 750;
+	box-shadow: 0 8px 22px #285db044;
+	cursor: pointer
+}
+
+.cart svg {
+	width: 18px;
+	height: 18px
+}
+
+.cart-count {
+	display: grid;
+	min-width: 21px;
+	height: 21px;
+	place-items: center;
+	padding: 0 5px;
+	border-radius: 99px;
+	background: #fff;
+	color: #285db0;
+	font-size: 11px
+}
+
+.empty {
+	display: none;
+	grid-column: 1/-1;
+	padding: 36px;
+	border: 1px dashed #cbd8e8;
+	border-radius: 14px;
+	background: #fff;
+	color: #718097;
+	text-align: center
+}
+
+.empty.show {
+	display: block
+}
+
+@media ( min-width :1250px) {
+	.visual {
+		height: 230px
+	}
+}
+
+@media ( max-width :950px) {
+	.grid {
+		grid-template-columns: repeat(2, minmax(0, 1fr))
+	}
+	.visual {
+		height: 210px
+	}
+	.title {
+		font-size: 17px
+	}
+	.employee-name {
+		font-size: 13px
+	}
+	.logout {
+		padding: 0 11px
+	}
+}
+
+@media ( max-width :650px) {
+	.topbar {
+		min-height: 66px;
+		gap: 9px;
+		padding: 9px 12px
+	}
+	.back {
+		width: 39px;
+		height: 39px
+	}
+	.brand-mark {
+		width: 40px;
+		height: 40px;
+		border-radius: 11px
+	}
+	.brand {
+		font-size: 16px
+	}
+	.divider {
+		height: 31px;
+		margin: 0
+	}
+	.title {
+		overflow: hidden;
+		font-size: 14px;
+		text-overflow: ellipsis
+	}
+	.employee {
+		gap: 7px
+	}
+	.avatar {
+		width: 36px;
+		height: 36px;
+		font-size: 13px
+	}
+	.employee-name {
+		max-width: 95px;
+		overflow: hidden;
+		font-size: 11px;
+		text-overflow: ellipsis
+	}
+	.employee-role {
+		font-size: 9px
+	}
+	.logout {
+		width: 38px;
+		min-height: 38px;
+		justify-content: center;
+		margin-left: 0;
+		padding: 0;
+		font-size: 0
+	}
+	.logout svg {
+		width: 17px
+	}
+	.main {
+		padding: 20px 13px 36px
+	}
+	.section-head h1 {
+		font-size: 23px
+	}
+	.product-count {
+		font-size: 12px
+	}
+	.filters {
+		gap: 7px;
+		margin-bottom: 12px
+	}
+	.filter {
+		min-height: 39px;
+		padding: 0 14px;
+		font-size: 12px
+	}
+	.grid {
+		gap: 10px
+	}
+	.visual {
+		height: clamp(125px, 35vw, 190px)
+	}
+	.stock {
+		top: 7px;
+		left: 7px;
+		padding: 4px 8px;
+		font-size: 10px
+	}
+	.details {
+		padding: 9px 10px 10px
+	}
+	.name {
+		font-size: 13px
+	}
+	.sizes {
+		font-size: 11px
+	}
+	.price {
+		font-size: 14px
+	}
+	.add {
+		width: 32px;
+		height: 32px
+	}
+	.cart {
+		right: 12px;
+		bottom: 12px;
+		padding: 10px 12px
+	}
+}
+
+@media ( max-width :390px) {
+	.brand {
+		display: none
+	}
+	.divider {
+		display: none
+	}
+	.grid {
+		grid-template-columns: 1fr 1fr
+	}
+	.visual {
+		height: 125px
+	}
+	.name {
+		font-size: 12px
+	}
+	.price {
+		font-size: 13px
+	}
+}
+</style>
+</head>
+<body>
+	<header class="topbar">
+		<a class="back" th:href="@{/sales}"
+			aria-label="Quay lại khu vực bán hàng"><svg viewBox="0 0 24 24"
+				fill="none" stroke="currentColor" stroke-width="1.8"
+				stroke-linecap="round" stroke-linejoin="round">
+				<path d="m15 18-6-6 6-6M9 12h12" /></svg></a><span class="brand-mark"><svg
+				viewBox="0 0 32 32" fill="none" aria-hidden="true">
+				<path
+					d="M5 18.5c2.1.1 3.7-.8 4.8-2.8l2.1-4.2c.5-1 1.2-1.1 1.7-.2l2.5 4.2c.5.8 1.2 1.4 2.2 1.7l6.2 1.8c1.7.5 2.7 1.7 2.7 3.2v2.2H7.7c-1.6 0-2.7-1.1-2.7-2.6v-3.3Z"
+					stroke="currentColor" stroke-width="2" stroke-linejoin="round" />
+				<path d="M12 20h12M13 24h2m4 0h2" stroke="currentColor"
+					stroke-width="1.7" stroke-linecap="round" /></svg></span><span class="brand">Sole
+			&amp; Co.</span><span class="divider"></span>
+		<div class="title">Bán hàng tại quầy (POS)</div>
+		<span class="grow"></span>
+		<div class="employee">
+			<span class="avatar"
+				th:text="${#strings.toUpperCase(#strings.substring(employee.fullName,0,1))}">T</span>
+			<div>
+				<div class="employee-name">
+					<span th:text="${employee.fullName}">Nhân viên</span>
+				</div>
+				<span class="employee-role">Nhân viên bán hàng</span>
+			</div>
+		</div>
+		<form th:action="@{/logout}" method="post">
+			<button class="logout" type="submit">
+				<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+					stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+					<path
+						d="M10 17l5-5-5-5M15 12H3M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6" /></svg>
+				Đăng xuất
+			</button>
+		</form>
+	</header>
+	<main class="main">
+		<div class="section-head">
+			<h1>Chọn sản phẩm</h1>
+			<span class="product-count" id="productCount">8 sản phẩm</span>
+		</div>
+		<nav class="filters" aria-label="Lọc danh mục">
+			<button type="button" class="filter active" data-category="all">Tất
+				cả</button>
+			<button type="button" class="filter" data-category="sneaker">Sneaker</button>
+			<button type="button" class="filter" data-category="running">Giày
+				chạy bộ</button>
+			<button type="button" class="filter" data-category="dress">Giày
+				tây</button>
+			<button type="button" class="filter" data-category="accessories">Dép
+				&amp; Phụ kiện</button>
+		</nav>
+		<section class="grid" id="productGrid" aria-label="Danh sách sản phẩm">
+			<article class="product" data-category="sneaker"
+				data-id="sole-runner">
+				<div class="visual" style="background: #e9e6de">
+					<span class="stock">Còn 11</span>
+					<svg viewBox="0 0 300 170" aria-hidden="true">
+						<path
+							d="M35 100c27 0 41-12 56-36l19-29c5-7 12-6 17 1l28 38c10 12 20 18 36 21l64 12c15 3 22 11 22 24v9H58c-20 0-31-10-31-27v-4c0-6 2-9 8-9Z"
+							fill="#f8f5e9" stroke="#b5aa93" stroke-width="3" />
+						<path
+							d="m39 120 52-3 20-22 30 5 19 13 55 3 40 8c7 2 11 6 11 11H60c-12 0-19-5-21-15Z"
+							fill="#fffdf6" stroke="#b9ad95" stroke-width="2" />
+						<path
+							d="m90 78 18-10 16 4 14 15 28 8 19 4-4 14-42-3-22-16-23 5-13 10-18-4 12-18Z"
+							fill="#8c9680" />
+						<path d="m126 48 20 30 16 5m-5-24 20 30 15 5m-3-24 18 28 17 4"
+							stroke="#b4a890" stroke-width="5" stroke-linecap="round" />
+						<path d="M54 137h203" stroke="#bb7a42" stroke-width="5"
+							stroke-linecap="round" /></svg>
+				</div>
+				<div class="details">
+					<h2 class="name">Sole Runner Classic</h2>
+					<p class="sizes">Cỡ 40–43</p>
+					<div class="buy-row">
+						<span class="price">1.250.000 ₫</span>
+						<button class="add" type="button"
+							aria-label="Thêm Sole Runner Classic">+</button>
+					</div>
+				</div>
+			</article>
+			<article class="product" data-category="sneaker"
+				data-id="olive-court">
+				<div class="visual" style="background: #e8e5dc">
+					<span class="stock">Còn 7</span>
+					<svg viewBox="0 0 300 170" aria-hidden="true">
+						<path
+							d="M34 99c24 0 40-12 55-34l20-29c5-8 12-8 17-1l25 36c10 14 20 20 38 23l68 11c14 3 21 11 21 24v11H57c-19 0-30-10-30-27v-5c0-6 2-9 7-9Z"
+							fill="#a09f82" stroke="#797b65" stroke-width="3" />
+						<path
+							d="m34 117 46-4 19-16 31 4 19 13 54 3 47 8c8 1 12 5 12 10H58c-14 0-21-5-24-18Z"
+							fill="#f6f3e8" stroke="#c1bda9" stroke-width="2" />
+						<path d="M111 57h47m-35 11h51m-39 11h47" stroke="#e8e3d3"
+							stroke-width="5" stroke-linecap="round" />
+						<path d="M52 137h202" stroke="#e0ddcf" stroke-width="4"
+							stroke-linecap="round" /></svg>
+				</div>
+				<div class="details">
+					<h2 class="name">Olive Court Low</h2>
+					<p class="sizes">Cỡ 39–43</p>
+					<div class="buy-row">
+						<span class="price">1.250.000 ₫</span>
+						<button class="add" type="button"
+							aria-label="Thêm Olive Court Low">+</button>
+					</div>
+				</div>
+			</article>
+			<article class="product" data-category="running" data-id="sole-pace">
+				<div class="visual" style="background: #e9e5dc">
+					<span class="stock">Còn 15</span>
+					<svg viewBox="0 0 300 170" aria-hidden="true">
+						<path
+							d="M31 105c20-2 34-13 48-34l22-31c6-8 13-7 18 1l23 33c8 12 18 19 35 21l80 10c15 2 23 9 25 22l1 11H57c-20 0-30-10-31-26 0-4 1-6 5-7Z"
+							fill="#d6ad94" stroke="#ad8069" stroke-width="3" />
+						<path
+							d="m34 118 50-2 21-20 31 6 17 10 58 1 42 8c8 2 12 6 12 11H60c-14 0-22-5-26-14Z"
+							fill="#f6f0e6" stroke="#c0ac98" stroke-width="2" />
+						<path d="m97 68 23-11 16 4 14 18 31 8m-68-1 18-10 19 6 15 12 37 5"
+							fill="none" stroke="#f2e1d4" stroke-width="6"
+							stroke-linecap="round" />
+						<path d="M58 138h197" stroke="#897e70" stroke-width="5"
+							stroke-linecap="round" /></svg>
+				</div>
+				<div class="details">
+					<h2 class="name">Sole Pace Terra</h2>
+					<p class="sizes">Cỡ 37–42</p>
+					<div class="buy-row">
+						<span class="price">1.450.000 ₫</span>
+						<button class="add" type="button"
+							aria-label="Thêm Sole Pace Terra">+</button>
+					</div>
+				</div>
+			</article>
+			<article class="product" data-category="running" data-id="night-run">
+				<div class="visual" style="background: #e5e5e1">
+					<span class="stock">Còn 6</span>
+					<svg viewBox="0 0 300 170" aria-hidden="true">
+						<path
+							d="M32 103c22 0 38-12 53-34l20-30c5-8 12-8 17-1l25 34c9 13 21 20 38 23l75 12c14 2 22 10 22 23v10H58c-20 0-31-10-31-26v-4c0-5 2-7 5-7Z"
+							fill="#363b40" stroke="#20252b" stroke-width="3" />
+						<path
+							d="m35 119 52-3 20-18 30 5 18 14 58 1 40 8c8 2 12 6 12 10H59c-13 0-21-5-24-17Z"
+							fill="#d4d3cd" stroke="#8e908e" stroke-width="2" />
+						<path d="m95 75 19-8 18 7 13 16 27 8 20 4" fill="none"
+							stroke="#626a70" stroke-width="7" stroke-linecap="round" />
+						<path d="M55 138h202" stroke="#52565a" stroke-width="4"
+							stroke-linecap="round" /></svg>
+				</div>
+				<div class="details">
+					<h2 class="name">Night Run Flex</h2>
+					<p class="sizes">Cỡ 39–44</p>
+					<div class="buy-row">
+						<span class="price">1.590.000 ₫</span>
+						<button class="add" type="button" aria-label="Thêm Night Run Flex">+</button>
+					</div>
+				</div>
+			</article>
+			<article class="product" data-category="dress"
+				data-id="classic-derby">
+				<div class="visual" style="background: #e9e6df">
+					<span class="stock">Còn 9</span>
+					<svg viewBox="0 0 300 170" aria-hidden="true">
+						<path
+							d="M33 106c24 0 39-13 53-32l22-30c6-8 12-7 17 1l20 31c9 14 20 21 39 23l77 11c15 2 23 10 23 23v10H59c-19 0-31-10-31-27v-5c0-3 2-5 5-5Z"
+							fill="#8b5938" stroke="#583b2a" stroke-width="3" />
+						<path
+							d="m34 121 49-3 21-18 29 4 17 14 57 1 42 9c7 2 11 5 11 10H59c-14 0-22-6-25-17Z"
+							fill="#eee7dc" stroke="#aa9b87" stroke-width="2" />
+						<path d="m107 76 22-12 24 9 18 19m-34-21 22-10 22 11 15 18"
+							fill="none" stroke="#d6b89c" stroke-width="4"
+							stroke-linecap="round" />
+						<path d="M54 139h200" stroke="#30291f" stroke-width="5"
+							stroke-linecap="round" /></svg>
+				</div>
+				<div class="details">
+					<h2 class="name">Classic Derby Brown</h2>
+					<p class="sizes">Cỡ 39–44</p>
+					<div class="buy-row">
+						<span class="price">1.850.000 ₫</span>
+						<button class="add" type="button"
+							aria-label="Thêm Classic Derby Brown">+</button>
+					</div>
+				</div>
+			</article>
+			<article class="product" data-category="dress" data-id="black-loafer">
+				<div class="visual" style="background: #e7e5df">
+					<span class="stock">Còn 7</span>
+					<svg viewBox="0 0 300 170" aria-hidden="true">
+						<path
+							d="M34 104c23 0 38-10 53-28l21-28c6-8 13-7 18 0l23 31c10 13 22 19 39 21l76 12c14 2 22 10 22 23v11H59c-19 0-30-10-30-26v-9c0-5 2-7 5-7Z"
+							fill="#24272a" stroke="#0f1112" stroke-width="3" />
+						<path
+							d="m34 120 51-3 20-17 29 5 18 13 58 2 42 8c8 2 12 5 12 10H59c-13 0-21-5-25-18Z"
+							fill="#e9e5dc" stroke="#9a968c" stroke-width="2" />
+						<path d="M113 72c19-12 42-12 62 0l-9 16h-43l-10-16Z"
+							fill="#45494b" stroke="#111" stroke-width="2" />
+						<path d="M55 139h201" stroke="#111" stroke-width="5"
+							stroke-linecap="round" /></svg>
+				</div>
+				<div class="details">
+					<h2 class="name">Metro Penny Loafer</h2>
+					<p class="sizes">Cỡ 39–43</p>
+					<div class="buy-row">
+						<span class="price">1.690.000 ₫</span>
+						<button class="add" type="button"
+							aria-label="Thêm Metro Penny Loafer">+</button>
+					</div>
+				</div>
+			</article>
+			<article class="product" data-category="sneaker" data-id="cloud-knit">
+				<div class="visual" style="background: #e8e7e1">
+					<span class="stock">Còn 12</span>
+					<svg viewBox="0 0 300 170" aria-hidden="true">
+						<path
+							d="M32 103c23 0 38-12 53-33l21-30c6-8 13-7 18 1l24 34c9 12 20 18 37 21l76 12c14 2 22 10 22 23v10H59c-20 0-31-10-31-26v-5c0-4 1-7 4-7Z"
+							fill="#d8d7cf" stroke="#a4a499" stroke-width="3" />
+						<path
+							d="m35 120 51-3 20-18 29 4 18 14 58 1 41 8c8 2 12 6 12 10H59c-14 0-21-5-24-16Z"
+							fill="#faf9f3" stroke="#c4c2b7" stroke-width="2" />
+						<path d="m91 72 20-13 17 7 13 18 29 8 17 5" fill="none"
+							stroke="#8b9ba0" stroke-width="6" stroke-linecap="round" />
+						<path d="M54 138h203" stroke="#b3b0a5" stroke-width="4"
+							stroke-linecap="round" /></svg>
+				</div>
+				<div class="details">
+					<h2 class="name">Cloud Knit Everyday</h2>
+					<p class="sizes">Cỡ 36–42</p>
+					<div class="buy-row">
+						<span class="price">1.390.000 ₫</span>
+						<button class="add" type="button"
+							aria-label="Thêm Cloud Knit Everyday">+</button>
+					</div>
+				</div>
+			</article>
+			<article class="product" data-category="accessories"
+				data-id="slide-sand">
+				<div class="visual" style="background: #eae7df">
+					<span class="stock">Còn 18</span>
+					<svg viewBox="0 0 300 170" aria-hidden="true">
+						<path
+							d="M64 120c3-29 14-55 31-69 12-10 29-10 41 0 17 14 27 40 30 69 2 14-8 22-23 22H87c-15 0-25-8-23-22Z"
+							fill="#c6a37f" stroke="#9c7959" stroke-width="3" />
+						<path
+							d="M134 120c3-29 14-55 31-69 12-10 29-10 41 0 17 14 27 40 30 69 2 14-8 22-23 22h-56c-15 0-25-8-23-22Z"
+							fill="#e1d5c2" stroke="#b7a68f" stroke-width="3" />
+						<path d="M84 110c21 4 42 4 63 0m-1 0c21 4 42 4 63 0"
+							stroke="#f2e6d3" stroke-width="9" stroke-linecap="round" />
+						<path d="M81 143h153" stroke="#716958" stroke-width="4"
+							stroke-linecap="round" /></svg>
+				</div>
+				<div class="details">
+					<h2 class="name">Sole Slide Sand</h2>
+					<p class="sizes">Cỡ 38–43</p>
+					<div class="buy-row">
+						<span class="price">490.000 ₫</span>
+						<button class="add" type="button"
+							aria-label="Thêm Sole Slide Sand">+</button>
+					</div>
+				</div>
+			</article>
+			<p class="empty" id="emptyState">Không tìm thấy sản phẩm trong
+				danh mục này.</p>
+		</section>
+	</main>
+	<button class="cart" type="button" aria-label="Giỏ hàng">
+		<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+			stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+			<path d="M5 8h14l1 12H4L5 8Z" />
+			<path d="M9 9V6a3 3 0 0 1 6 0v3" /></svg>
+		Giỏ hàng<span class="cart-count" id="cartCount">0</span>
+	</button>
+	<script>
+const filters = [...document.querySelectorAll('.filter')];
+const products = [...document.querySelectorAll('.product')];
+const countLabel = document.getElementById('productCount');
+const emptyState = document.getElementById('emptyState');
+let cartCount = 0;
+filters.forEach(filter => filter.addEventListener('click', () => {
+  filters.forEach(item => item.classList.toggle('active', item === filter));
+  const category = filter.dataset.category;
+  let visible = 0;
+  products.forEach(product => {
+    const show = category === 'all' || product.dataset.category === category;
+    product.hidden = !show;
+    if (show) visible++;
+  });
+  countLabel.textContent = `${visible} sản phẩm`;
+  emptyState.classList.toggle('show', visible === 0);
+}));
+document.querySelectorAll('.add').forEach(button => button.addEventListener('click', () => {
+  cartCount++;
+  document.getElementById('cartCount').textContent = cartCount;
+  button.classList.add('added');
+  button.textContent = '✓';
+  window.setTimeout(() => { button.classList.remove('added'); button.textContent = '+'; }, 650);
+}));
+</script>
+</body>
+</html>

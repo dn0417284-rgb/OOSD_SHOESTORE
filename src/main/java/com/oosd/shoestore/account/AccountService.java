@@ -36,6 +36,12 @@ public class AccountService {
 	}
 
 	@Transactional(readOnly = true)
+	public AccountView findByEmployeeCode(String employeeCode) {
+		return accounts.findByUsername(employeeCode).map(this::toView)
+				.orElseThrow(() -> new IllegalArgumentException("Không tìm thấy tài khoản."));
+	}
+
+	@Transactional(readOnly = true)
 	public String generateNextEmployeeCode() {
 		String prefix = "NV" + Year.now().getValue();
 		int prefixLength = prefix.length();
